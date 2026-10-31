@@ -1,0 +1,5 @@
+# requirements.txt
+Django>=4.2,<4.3
+Pillow
+pytest-django
+coverage
