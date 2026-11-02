@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/5.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
 """
-
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -121,3 +121,24 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+AUTH_USER_MODEL = 'auction_app.UserModel'
+
+STATIC_URL = "static/"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",  # Adjust according to where your static files are stored
+]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+
+# Media files (local storage)
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = '/media/'
+
+AUTH_USER_MODEL = 'auction_app.UserModel'
+
+LOGIN_URL = '/login/'  # Replace with your login page URL
+SESSION_COOKIE_AGE = 1800  # Session expires after 30 minutes
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
