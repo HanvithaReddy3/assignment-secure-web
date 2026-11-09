@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-
+from django.contrib.auth import get_user_model
 
 class UserModelManager(BaseUserManager):
     def create_user(self, username, email, password=None):
@@ -55,3 +55,34 @@ class UserModel(AbstractBaseUser, PermissionsMixin):
 
     def has_module_perms(self, app_label):
         return self.is_admin
+
+
+
+
+def get_default_user():
+    user = get_user_model().objects.first()
+    if not user:
+        raise ValueError("No users found in the database!")
+    return user
+
+
+class ItemModel(models.Model):
+    owner_name = models.CharField(max_length=250)
+    item_name = models.CharField(max_length=250)
+    item_description = models.CharField(max_length=250)
+    item_image = models.ImageField(upload_to="pictures/")
+    item_start_price = models.DecimalField(max_digits=10, decimal_places=2)
+    auction_start_date = models.DateTimeField()
+    auction_end_date = models.DateTimeField()
+    soldout_price = models.DecimalField(max_digits=10, decimal_places=2,
+                                        null=True, blank=True, default=0.0)
+
+    user_id = models.ForeignKey(
+        UserModel,
+        on_delete=models.CASCADE,
+        default=get_default_user,
+        db_column='user_id'
+    )
+
+    def __str__(self):
+        return f"{self.item_name} owned by {self.owner_name}"
