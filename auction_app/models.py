@@ -86,3 +86,17 @@ class ItemModel(models.Model):
 
     def __str__(self):
         return f"{self.item_name} owned by {self.owner_name}"
+    
+
+
+class BidModel(models.Model):
+    item = models.ForeignKey(ItemModel, on_delete=models.CASCADE, related_name="bids")
+    bidder = models.IntegerField(default=0)
+    bid_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    bid_time = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Bid by {self.bidder} on {self.item.item_name} - {self.bid_amount}"
+
+    class Meta:
+        ordering = ['-bid_amount']
