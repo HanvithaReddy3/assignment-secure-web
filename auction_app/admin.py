@@ -3,6 +3,9 @@ from django.contrib.auth.admin import UserAdmin
 from .models import UserModel
 import os
 
+from .models import ItemModel, BidModel
+
+
 class UserModelAdmin(UserAdmin):
 
     model = UserModel
@@ -30,3 +33,26 @@ class UserModelAdmin(UserAdmin):
     )
     exclude = ('date_joined',)
 admin.site.register(UserModel, UserModelAdmin)
+
+
+class ItemModelAdmin(admin.ModelAdmin):
+    list_display = ('item_name', 'owner_name', 'item_start_price',
+                    'auction_start_date', 'auction_end_date',
+                    'soldout_price', 'user_id')
+    list_filter = ('auction_start_date', 'auction_end_date',
+                   'owner_name', 'user_id')
+    search_fields = ('item_name', 'owner_name', 'item_description')
+    ordering = ('auction_start_date',)
+
+
+admin.site.register(ItemModel, ItemModelAdmin)
+
+
+class BidModelAdmin(admin.ModelAdmin):
+    list_display = ('item', 'bidder', 'bid_amount', 'bid_time')
+    list_filter = ('bid_time', 'item', 'bidder')
+    search_fields = ('item__item_name', 'bidder__username')
+    ordering = ('-bid_time',)
+
+
+admin.site.register(BidModel, BidModelAdmin)
