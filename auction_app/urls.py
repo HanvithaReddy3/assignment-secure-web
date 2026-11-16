@@ -9,7 +9,9 @@ urlpatterns = [
 
     path('signup/',views.signupView.as_view(), name="signup_page"),
     path('login/',views.loginView.as_view(), name="login_page"),
-    path('logout/',views.loginView.as_view(), name="logout_page"),
+    path('logout/',views.logoutView.as_view(), name="logout_page"),
+    path('admin_home/',views.adminView.as_view(), name="admin_home"),
+    path('user_home/',views.userView.as_view(), name="user_home"),
 
 
 ]+ static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

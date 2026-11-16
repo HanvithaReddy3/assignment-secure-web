@@ -6,7 +6,7 @@ from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.hashers import check_password
-from .models import UserModel
+from .models import UserModel, ItemModel, BidModel
 
 
 
@@ -63,3 +63,32 @@ class userView(View):
     @method_decorator(login_required)
     def get(self, request, *args, **kwargs):
         return render(request, template_name="user_home.html")
+
+
+from django.db.models import Max
+
+
+class adminAuctionsListView(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        query = request.GET.get("query")
+        if query:
+            item_queryset = ItemModel.objects.filter(item_name__icontains=query).order_by('-id')
+        else:
+            item_queryset = ItemModel.objects.all().order_by('-id')
+
+        item_list = []
+        for obj in item_queryset:
+            highest_bid = (BidModel.objects.filter(item_id=obj.id)
+                           .aggregate(Max("bid_amount"))["bid_amount__max"])
+            item_list.append({
+                "id": obj.id,
+                "item_name": obj.item_name,
+                "item_image": obj.item_image,
+                "item_start_price": obj.item_start_price,
+                "auction_end_date": obj.auction_end_date,
+                "highest_bid": highest_bid if highest_bid is not None else 0.00,
+                "soldout_price": obj.soldout_price,
+                "auction_start_date": obj.auction_start_date,
+            })
+        return render(request, "admin_auctions_list.html", {"item_list": item_list})
