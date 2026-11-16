@@ -2,6 +2,12 @@ from django.shortcuts import render, redirect
 from django.views import View
 from django.contrib.auth.hashers import make_password
 from auction_app.forms import signup
+from django.utils.decorators import method_decorator
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth.hashers import check_password
+from .models import UserModel
+
 
 
 class signupView(View):
@@ -18,10 +24,6 @@ class signupView(View):
             return redirect("login_page")
         return render(request, "signup.html", {"form": form})
 
-
-from django.contrib.auth import login, logout, authenticate
-from django.contrib.auth.hashers import check_password
-from .models import UserModel
 
 
 class loginView(View):
@@ -49,3 +51,15 @@ class logoutView(View):
     def get(self, request, *args, **kwargs):
         logout(request)
         return redirect("login_page")
+
+    
+class adminView(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        return render(request, template_name="admin_home.html")
+
+
+class userView(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        return render(request, template_name="user_home.html")
