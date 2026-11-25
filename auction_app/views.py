@@ -9,7 +9,18 @@ from django.contrib.auth.hashers import check_password
 from .models import UserModel, ItemModel, BidModel
 
 
+from django.core.exceptions import PermissionDenied
 
+def staff_required(view_func):
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied("Staff only")
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+    
 class signupView(View):
     def get(self, request, *args, **kwargs):
         form = signup()
@@ -92,3 +103,63 @@ class adminAuctionsListView(View):
                 "auction_start_date": obj.auction_start_date,
             })
         return render(request, "admin_auctions_list.html", {"item_list": item_list})
+
+
+
+
+
+
+class adminAddItemView(View):
+
+    @method_decorator(staff_required)
+    def get(self, request, *args, **kwargs):
+        item_obj = None
+        item_id = kwargs.get("item_id")
+
+        if item_id:
+            item_obj = (
+                ItemModel.objects.filter(id=item_id)
+                .values()
+                .first()
+            )
+
+        return render(
+            request,
+            "admin_add_item.html",
+            {"item_obj": item_obj},
+        )
+
+    # @method_decorator(login_required)
+    @method_decorator(staff_required)
+    def post(self, request, *args, **kwargs):
+
+        item_id = kwargs.get("item_id")
+        image_file = request.FILES.get("itemimage")
+
+        if item_id:
+            item_obj = ItemModel.objects.get(id=item_id)
+
+            item_obj.item_name = request.POST.get("itemname")
+            item_obj.owner_name = request.POST.get("ownername")
+            item_obj.item_description = request.POST.get("description")
+            item_obj.item_start_price = request.POST.get("startprice")
+            item_obj.auction_start_date = request.POST.get("startdate")
+            item_obj.auction_end_date = request.POST.get("enddate")
+
+            if image_file:
+                item_obj.item_image = image_file  # saved to local MEDIA_ROOT
+
+            item_obj.save()
+
+        else:
+            ItemModel.objects.create(
+                item_name=request.POST.get("itemname"),
+                owner_name=request.POST.get("ownername"),
+                item_image=image_file,  # saved to local MEDIA_ROOT
+                item_description=request.POST.get("description"),
+                item_start_price=request.POST.get("startprice"),
+                auction_start_date=request.POST.get("startdate"),
+                auction_end_date=request.POST.get("enddate"),
+            )
+
+        return redirect("admin_auctions_list")
