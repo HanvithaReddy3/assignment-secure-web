@@ -1,0 +1,76 @@
+{% extends "admin_home.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if item_obj %}Edit Item{% else %}Add Item{% endif %}</h1>
+</div>
+
+<div style="background:#fff; padding:20px; border:1px solid #ddd; max-width:700px;">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block; font-size:14px; margin-bottom:4px;">Owner Name</label>
+      <input type="text" name="ownername"
+             value="{% if item_obj %}{{ item_obj.owner_name }}{% endif %}"
+             required
+             style="width:100%; padding:7px; border:1px solid #ccc; border-radius:4px;">
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block; font-size:14px; margin-bottom:4px;">Item Name</label>
+      <input type="text" name="itemname"
+             value="{% if item_obj %}{{ item_obj.item_name }}{% endif %}"
+             required
+             style="width:100%; padding:7px; border:1px solid #ccc; border-radius:4px;">
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block; font-size:14px; margin-bottom:4px;">Description</label>
+      <input type="text" name="description"
+             value="{% if item_obj %}{{ item_obj.item_description }}{% endif %}"
+             required
+             style="width:100%; padding:7px; border:1px solid #ccc; border-radius:4px;">
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block; font-size:14px; margin-bottom:4px;">Item Image</label>
+      {% if item_obj and item_obj.item_image %}
+        <div style="margin-bottom:6px;">
+          <img src="{{ item_obj.item_image.url }}" style="width:120px; border:1px solid #ddd;">
+        </div>
+      {% endif %}
+      <input type="file" name="itemimage" accept="image/*">
+    </div>
+
+    <div style="display:flex; gap:12px; margin-bottom:12px;">
+      <div style="flex:1;">
+        <label style="display:block; font-size:14px; margin-bottom:4px;">Start Price</label>
+        <input type="number" name="startprice"
+               value="{% if item_obj %}{{ item_obj.item_start_price }}{% endif %}"
+               required
+               style="width:100%; padding:7px; border:1px solid #ccc; border-radius:4px;">
+      </div>
+      <div style="flex:1;">
+        <label style="display:block; font-size:14px; margin-bottom:4px;">Start Date</label>
+        <input type="date" name="startdate"
+               value="{% if item_obj %}{{ item_obj.auction_start_date|date:'Y-m-d' }}{% endif %}"
+               required
+               style="width:100%; padding:7px; border:1px solid #ccc; border-radius:4px;">
+      </div>
+      <div style="flex:1;">
+        <label style="display:block; font-size:14px; margin-bottom:4px;">End Date</label>
+        <input type="date" name="enddate"
+               value="{% if item_obj %}{{ item_obj.auction_end_date|date:'Y-m-d' }}{% endif %}"
+               required
+               style="width:100%; padding:7px; border:1px solid #ccc; border-radius:4px;">
+      </div>
+    </div>
+
+    <button type="submit" class="btn">
+      {% if item_obj %}Update Item{% else %}Add to Auction{% endif %}
+    </button>
+    <a href="{% url 'admin_auctions_list' %}" class="btn btn-gray">Cancel</a>
+  </form>
+</div>
+{% endblock %}
