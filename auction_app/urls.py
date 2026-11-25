@@ -13,6 +13,11 @@ urlpatterns = [
     path('admin_home/',views.adminView.as_view(), name="admin_home"),
     path('user_home/',views.userView.as_view(), name="user_home"),
 
+    path('auctions_list/',views.adminAuctionsListView.as_view(), name="admin_auctions_list"),
+    path('add_item/',views.adminAddItemView.as_view(), name="admin_add_item"),
+    path('add_item/<int:item_id>/', views.adminAddItemView.as_view(), name='admin_add_item_with_id'),
+
+
 
 ]+ static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 

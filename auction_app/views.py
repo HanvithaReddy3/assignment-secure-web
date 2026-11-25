@@ -20,7 +20,7 @@ def staff_required(view_func):
     return _wrapped
 
 
-    
+
 class signupView(View):
     def get(self, request, *args, **kwargs):
         form = signup()
@@ -163,3 +163,50 @@ class adminAddItemView(View):
             )
 
         return redirect("admin_auctions_list")
+
+    
+
+class adminItemDetailView(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        item_id = kwargs.get('item_id')
+        item = get_object_or_404(ItemModel, id=item_id)
+
+        highest_bid = (BidModel.objects.filter(item_id=item_id)
+                       .aggregate(Max("bid_amount"))["bid_amount__max"])
+        total_bids = BidModel.objects.filter(item_id=item_id).count()
+        all_bids = BidModel.objects.filter(item_id=item_id).order_by('-bid_amount', 'bid_time')
+
+        current_time = timezone.now()
+        is_auction_ended = False
+        winner_name = None
+        soldout_price = item.soldout_price
+
+        if item.auction_end_date and current_time > item.auction_end_date:
+            is_auction_ended = True
+            if highest_bid:
+                if not soldout_price or soldout_price == 0:
+                    soldout_price = highest_bid
+                    item.soldout_price = soldout_price
+                    item.save()
+
+                winning_bid = (BidModel.objects.filter(item_id=item_id, bid_amount=highest_bid)
+                               .order_by('bid_time').first())
+                if winning_bid and winning_bid.bidder:
+                    winner_user = UserModel.objects.filter(id=winning_bid.bidder).first()
+                    winner_name = winner_user.username if winner_user else "No winner"
+                else:
+                    winner_name = "No winner"
+            else:
+                winner_name = "No winner (no bids placed)"
+
+        return render(request, 'admin_item_details.html', {
+            'item': item,
+            'highest_bid': highest_bid or 0,
+            'total_bids': total_bids,
+            'all_bids': all_bids,
+            'is_auction_ended': is_auction_ended,
+            'winner_name': winner_name,
+            'soldout_price': soldout_price,
+            'current_time': current_time,
+        })
