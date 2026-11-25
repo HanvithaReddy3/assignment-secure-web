@@ -7,9 +7,11 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.hashers import check_password
 from .models import UserModel, ItemModel, BidModel
-
-
+from django.utils import timezone
+from django.shortcuts import get_object_or_404
+from django.db.models import Q
 from django.core.exceptions import PermissionDenied
+
 
 def staff_required(view_func):
     @login_required
@@ -210,3 +212,73 @@ class adminItemDetailView(View):
             'soldout_price': soldout_price,
             'current_time': current_time,
         })
+
+    
+
+
+
+
+
+class userAuctionsListView(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        query = request.GET.get("query")
+
+        # Always get model instances, not values
+        if query:
+            item_obj = ItemModel.objects.filter(
+                Q(item_name__icontains=query) & Q(soldout_price=0)
+            ).order_by('-id')
+        else:
+            item_obj = ItemModel.objects.filter(soldout_price=0).order_by('-id')
+
+        # Convert to list of dictionaries with additional data
+        item_list = []
+        current_time = timezone.now()
+
+        for obj in item_obj:
+            # Debug prints
+            print(f"Item: {obj.item_name}")
+            print(f"Item ID: {obj.id}")
+            print(f"Image field type: {type(obj.item_image)}")
+            if obj.item_image:
+                print(f"Image URL: {obj.item_image.url}")
+                print(f"Image exists: {bool(obj.item_image)}")
+            else:
+                print("Image field is empty")
+
+            # Get highest bid
+            highest_bid = (
+                BidModel.objects.filter(item_id=obj.id)
+                .aggregate(Max("bid_amount"))["bid_amount__max"]
+            )
+
+            # Check auction status
+            auction_status = "upcoming"
+            if obj.auction_start_date and obj.auction_end_date:
+                if obj.auction_start_date <= current_time <= obj.auction_end_date:
+                    auction_status = "active"
+                elif current_time > obj.auction_end_date:
+                    auction_status = "ended"
+
+            item_list.append({
+                "id": obj.id,
+                "item_name": obj.item_name,
+                "item_description": obj.item_description,
+                "item_image": obj.item_image,  # Keep as FileField instance
+                "item_start_price": obj.item_start_price,
+                "auction_start_date": obj.auction_start_date,
+                "auction_end_date": obj.auction_end_date,
+                "highest_bid": highest_bid if highest_bid is not None else 0.00,
+                "auction_status": auction_status,
+                "soldout_price": obj.soldout_price,
+            })
+            print(f"Highest Bid: {item_list[-1]['highest_bid']}")
+            print(f"Auction Status: {auction_status}")
+            print("---")
+
+        return render(
+            request,
+            template_name="user_auctions_list.html",
+            context={"item_list": item_list},
+        )
