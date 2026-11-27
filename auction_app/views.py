@@ -11,6 +11,8 @@ from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from django.core.exceptions import PermissionDenied
+from django.contrib import messages
+
 
 
 def staff_required(view_func):
@@ -282,3 +284,32 @@ class userAuctionsListView(View):
             template_name="user_auctions_list.html",
             context={"item_list": item_list},
         )
+
+
+
+class userBidView(View):
+
+    @method_decorator(login_required)
+    def get(self, request, item_id, *args, **kwargs):
+        item = get_object_or_404(ItemModel, id=item_id)
+
+        highest_bid_aggregate = BidModel.objects.filter(item_id=item_id).aggregate(Max('bid_amount'))
+        highest_bid_amount = highest_bid_aggregate['bid_amount__max']
+
+        highest_bid = None
+        if highest_bid_amount:
+            highest_bid = BidModel.objects.filter(item_id=item_id, bid_amount=highest_bid_amount).first()
+
+        if timezone.now() > item.auction_end_date:
+            messages.warning(request, 'This auction has already ended.')
+            return redirect("user_auctions_list")
+
+        if item.auction_start_date and timezone.now() < item.auction_start_date:
+            messages.info(request, 'This auction has not started yet.')
+            return redirect("user_auctions_list")
+
+        return render(request, 'user_bid.html', {
+            'item': item,
+            'highest_bid': highest_bid,
+            'highest_bid_amount': highest_bid_amount,
+        })
