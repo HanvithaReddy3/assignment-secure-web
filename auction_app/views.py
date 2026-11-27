@@ -287,6 +287,33 @@ class userAuctionsListView(View):
 
 
 
+
+
+    def post(self, request, *args, **kwargs):
+        if request.POST.get("bidsubmit") and request.POST.get("item_id"):
+            item_id = request.POST.get("item_id")
+            item = get_object_or_404(ItemModel, id=item_id)
+
+            # Check if auction has started
+            if item.auction_start_date and item.auction_start_date > timezone.now():
+                messages.warning(request, "Bidding is not allowed because the auction has not started yet.")
+                return redirect("user_auctions_list")
+
+            # Check if auction has ended
+            if item.auction_end_date and item.auction_end_date < timezone.now():
+                messages.warning(request, "Bidding is not allowed because the auction has already ended.")
+                return redirect("user_auctions_list")
+
+            # Check if item is sold out
+            if item.soldout_price > 0:
+                messages.warning(request, "This item has already been sold.")
+                return redirect("user_auctions_list")
+
+            return redirect("user_bid", item_id=item_id)
+
+        return redirect("user_auctions_list")
+
+
 class userBidView(View):
 
     @method_decorator(login_required)
