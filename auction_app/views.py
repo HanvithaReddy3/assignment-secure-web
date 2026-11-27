@@ -313,3 +313,30 @@ class userBidView(View):
             'highest_bid': highest_bid,
             'highest_bid_amount': highest_bid_amount,
         })
+
+
+    @method_decorator(login_required)
+    def post(self, request, item_id, *args, **kwargs):
+        item = get_object_or_404(ItemModel, id=item_id)
+        try:
+            bid_amount = float(request.POST.get('bid_amount'))
+        except (TypeError, ValueError):
+            messages.info(request, 'Invalid bid amount')
+            return redirect("user_bid", item_id=item_id)
+
+        if request.user.user_credit < bid_amount:
+            messages.info(request, 'You do not have enough credit to place this bid')
+            return redirect("user_bid", item_id=item_id)
+
+        highest_bid = item.bids.aggregate(Max('bid_amount'))['bid_amount__max']
+        if highest_bid is None and bid_amount <= item.item_start_price:
+            messages.info(request, 'Bid must be higher than start price.')
+            return redirect("user_bid", item_id=item_id)
+        elif highest_bid is not None and bid_amount <= highest_bid:
+            messages.info(request, 'Bid must be higher than the current highest bid.')
+            return redirect("user_bid", item_id=item_id)
+
+        BidModel.objects.create(item=item, bidder=request.user.id, bid_amount=bid_amount)
+        request.user.user_credit -= bid_amount
+        request.user.save()
+        return redirect('user_auctions_list')
