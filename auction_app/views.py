@@ -14,6 +14,8 @@ from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.db.models import Max, OuterRef, Subquery
 from django.utils.timezone import now
+from django.db import IntegrityError
+from django.http import HttpResponse
 
 
 
@@ -273,7 +275,7 @@ class userAuctionsListView(View):
     def get(self, request, *args, **kwargs):
         query = request.GET.get("query")
 
-        # Always get model instances, not values
+
         if query:
             item_obj = ItemModel.objects.filter(
                 Q(item_name__icontains=query) & Q(soldout_price=0)
@@ -281,12 +283,12 @@ class userAuctionsListView(View):
         else:
             item_obj = ItemModel.objects.filter(soldout_price=0).order_by('-id')
 
-        # Convert to list of dictionaries with additional data
+       
         item_list = []
         current_time = timezone.now()
 
         for obj in item_obj:
-            # Debug prints
+    
             print(f"Item: {obj.item_name}")
             print(f"Item ID: {obj.id}")
             print(f"Image field type: {type(obj.item_image)}")
@@ -296,13 +298,12 @@ class userAuctionsListView(View):
             else:
                 print("Image field is empty")
 
-            # Get highest bid
             highest_bid = (
                 BidModel.objects.filter(item_id=obj.id)
                 .aggregate(Max("bid_amount"))["bid_amount__max"]
             )
 
-            # Check auction status
+        
             auction_status = "upcoming"
             if obj.auction_start_date and obj.auction_end_date:
                 if obj.auction_start_date <= current_time <= obj.auction_end_date:
@@ -337,17 +338,17 @@ class userAuctionsListView(View):
             item_id = request.POST.get("item_id")
             item = get_object_or_404(ItemModel, id=item_id)
 
-            # Check if auction has started
+  
             if item.auction_start_date and item.auction_start_date > timezone.now():
                 messages.warning(request, "Bidding is not allowed because the auction has not started yet.")
                 return redirect("user_auctions_list")
 
-            # Check if auction has ended
+           
             if item.auction_end_date and item.auction_end_date < timezone.now():
                 messages.warning(request, "Bidding is not allowed because the auction has already ended.")
                 return redirect("user_auctions_list")
 
-            # Check if item is sold out
+          
             if item.soldout_price > 0:
                 messages.warning(request, "This item has already been sold.")
                 return redirect("user_auctions_list")
@@ -384,10 +385,14 @@ class userBidView(View):
             'highest_bid_amount': highest_bid_amount,
         })
 
-
-    @method_decorator(login_required)
+    @method_decorator(login_required)  
     def post(self, request, item_id, *args, **kwargs):
         item = get_object_or_404(ItemModel, id=item_id)
+
+        if not request.user.is_authenticated:
+            messages.info(request, 'You must be logged in to place a bid.')
+            return redirect("user_bid", item_id=item_id)
+
         try:
             bid_amount = float(request.POST.get('bid_amount'))
         except (TypeError, ValueError):
@@ -399,6 +404,7 @@ class userBidView(View):
             return redirect("user_bid", item_id=item_id)
 
         highest_bid = item.bids.aggregate(Max('bid_amount'))['bid_amount__max']
+
         if highest_bid is None and bid_amount <= item.item_start_price:
             messages.info(request, 'Bid must be higher than start price.')
             return redirect("user_bid", item_id=item_id)
@@ -406,12 +412,22 @@ class userBidView(View):
             messages.info(request, 'Bid must be higher than the current highest bid.')
             return redirect("user_bid", item_id=item_id)
 
-        BidModel.objects.create(item=item, bidder=request.user.id, bid_amount=bid_amount)
-        request.user.user_credit -= bid_amount
-        request.user.save()
-        return redirect('user_auctions_list')
+        try:
+            new_bid = BidModel.objects.create(
+                item=item,
+                bidder=request.user.id,
+                bid_amount=bid_amount
+            )
 
+            request.user.user_credit -= bid_amount
+            request.user.save()
 
+            return redirect('user_auctions_list')
+
+        except IntegrityError as e:
+            return HttpResponse(f"Error IntegrityError placing bid: {str(e)}", status=500)
+        except Exception as e:
+            return HttpResponse(f"Error Exception placing bid: {str(e)}", status=500)
 
 
 class userOwnBidsView(View):
@@ -460,7 +476,6 @@ class userOwnBidsView(View):
                 "won_details": won_details,
             }
         )
-
 
 
 
