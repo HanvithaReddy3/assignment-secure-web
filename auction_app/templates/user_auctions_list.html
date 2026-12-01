@@ -2,6 +2,12 @@
 {% load static %}
 
 {% block content %}
+
+<div style="background:#1b2a41 url('{% static 'images/auction.jpg' %}') center/cover; color:#fff; padding:35px 25px; margin-bottom:20px; border-radius:4px;">
+  <h2 style="margin:0 0 6px; color:#f4c542;">Live Auctions</h2>
+  <p style="margin:0; font-size:14px;">Pick an item, place your bid and win it before the timer ends.</p>
+</div>
+
 <div class="page-header">
   <h1>Available Auctions</h1>
 </div>
@@ -30,7 +36,11 @@
       <td>{{ obj.item_name }}</td>
       <td>${{ obj.item_start_price }}</td>
       <td>
-        {% if obj.highest_bid %}${{ obj.highest_bid }}{% else %}No bids yet{% endif %}
+        {% if obj.highest_bid %}
+          <strong style="color:#1a7a4a;">${{ obj.highest_bid }}</strong>
+        {% else %}
+          No bids yet
+        {% endif %}
       </td>
       <td>{{ obj.auction_end_date }}</td>
       <td>

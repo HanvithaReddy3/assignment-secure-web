@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,22 +9,48 @@
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
+      background: #eef1f5;
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
     }
-    .login-box {
-      background: #fff;
-      border: 1px solid #ddd;
-      padding: 30px;
+    .wrapper {
+      display: flex;
       width: 100%;
-      max-width: 380px;
+      max-width: 760px;
+      border: 1px solid #d5dbe3;
+      background: #fff;
+    }
+    .side-image {
+      flex: 1;
+      background-color: #1b2a41;
+      background-image: url("{% static 'images/login-bg.jpg' %}");
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 25px;
+    }
+    .side-image h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #f4c542;
+    }
+    .side-image p {
+      margin: 0;
+      font-size: 13px;
+    }
+    .login-box {
+      flex: 1;
+      padding: 30px;
     }
     .login-box h1 {
       margin: 0 0 6px;
       font-size: 22px;
+      color: #1b2a41;
     }
     .login-box p.sub {
       margin: 0 0 20px;
@@ -48,14 +75,14 @@
     button {
       width: 100%;
       padding: 10px;
-      background: #2c3e50;
+      background: #0c7489;
       color: #fff;
       border: none;
       border-radius: 4px;
       font-size: 14px;
       cursor: pointer;
     }
-    button:hover { background: #1a252f; }
+    button:hover { background: #095a6b; }
     .error {
       background: #f8d7da;
       color: #721c24;
@@ -71,35 +98,45 @@
       margin-top: 16px;
     }
     .bottom-link a {
-      color: #2c3e50;
+      color: #0c7489;
       text-decoration: none;
       font-weight: bold;
+    }
+    @media (max-width: 600px) {
+      .side-image { display: none; }
     }
   </style>
 </head>
 <body>
 
-<div class="login-box">
-  <h1>Sign In</h1>
-  <p class="sub">Welcome back to AuctionArena</p>
+<div class="wrapper">
+  <div class="side-image">
+    <h2>AuctionArena</h2>
+    <p>Bid on great items and win them at your price.</p>
+  </div>
 
-  {% if error %}
-  <div class="error">{{ error }}</div>
-  {% endif %}
+  <div class="login-box">
+    <h1>Sign In</h1>
+    <p class="sub">Welcome back to AuctionArena</p>
 
-  <form method="POST">
-    {% csrf_token %}
-    <label>Username</label>
-    <input type="text" name="username" required autofocus>
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
 
-    <label>Password</label>
-    <input type="password" name="password" required>
+    <form method="POST">
+      {% csrf_token %}
+      <label>Username</label>
+      <input type="text" name="username" required autofocus>
 
-    <button type="submit">Sign In</button>
-  </form>
+      <label>Password</label>
+      <input type="password" name="password" required>
 
-  <div class="bottom-link">
-    Don't have an account? <a href="{% url 'signup_page' %}">Create one</a>
+      <button type="submit">Sign In</button>
+    </form>
+
+    <div class="bottom-link">
+      Don't have an account? <a href="{% url 'signup_page' %}">Create one</a>
+    </div>
   </div>
 </div>
 

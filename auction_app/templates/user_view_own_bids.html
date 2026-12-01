@@ -1,457 +1,83 @@
-
 {% extends "user_home.html" %}
 {% load static %}
 
 {% block content %}
 
-<style>
-
-  #bids-page {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  #bids-page * {
-    box-sizing: border-box;
-  }
-
-  #bids-page .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-
-  #bids-page .page-title {
-    font-size: 22px;
-    font-weight: 700;
-    margin: 2px 0 0;
-  }
-
-  #bids-page .page-subtitle {
-    font-size: 13px;
-    color: var(--text-light);
-  }
-
-
-  #bids-page .premium-table-wrap {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 35px;
-  }
-
-
-  #bids-page .premium-table {
-    width: 100%;
-    min-width: 700px;
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-
-  #bids-page .premium-table th {
-    background: #f3f3f3;
-    padding: 13px 10px;
-    text-align: left;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-dark);
-    border-bottom: 1px solid var(--border);
-  }
-
-  #bids-page .premium-table td {
-    padding: 12px 10px;
-    font-size: 13px;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--border);
-    overflow-wrap: break-word;
-  }
-
-  #bids-page .premium-table tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  #bids-page .item-thumb {
-    display: block !important;
-    width: 75px !important;
-    height: 75px !important;
-    min-width: 75px;
-    max-width: 75px !important;
-    min-height: 75px;
-    max-height: 75px !important;
-    object-fit: cover !important;
-    border-radius: 6px;
-    border: 1px solid #ddd;
-  }
-
-  /* Item name */
-  #bids-page .item-name {
-    font-weight: 600;
-    color: var(--text-dark);
-    word-break: break-word;
-  }
-
-  /* Prices */
-  #bids-page .price-tag {
-    font-weight: 600;
-    color: var(--text-dark);
-    white-space: nowrap;
-  }
-
-  #bids-page .highest-bid-tag {
-    font-weight: 600;
-    color: var(--success);
-    white-space: nowrap;
-  }
-
-  #bids-page .closing-date {
-    font-size: 12px;
-    color: var(--text-mid);
-  }
-
-  /* Empty state */
-  #bids-page .empty-state {
-    text-align: center;
-    padding: 45px 15px !important;
-    color: var(--text-light);
-  }
-
-  #bids-page .empty-icon {
-    width: 55px;
-    height: 55px;
-    background: var(--cream);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 14px;
-  }
-
-  #bids-page .empty-icon i {
-    font-size: 26px;
-    opacity: 0.4;
-    color: var(--accent);
-  }
-
-  #bids-page .empty-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-mid);
-  }
-
-  #bids-page .empty-description {
-    font-size: 12px;
-    margin-top: 5px;
-  }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    #bids-page .page-title {
-      font-size: 19px;
-    }
-
-    #bids-page .premium-table {
-      min-width: 680px;
-    }
-
-    #bids-page .item-thumb {
-      width: 60px !important;
-      height: 60px !important;
-      min-width: 60px;
-      max-width: 60px !important;
-      min-height: 60px;
-      max-height: 60px !important;
-    }
-  }
-</style>
-
-<div id="bids-page">
-
-
-  <div class="page-header">
-    <div>
-      <div class="page-subtitle">My Collection</div>
-      <h1 class="page-title">Auctions Won</h1>
-    </div>
-
-    {% if won_details %}
-    <div style="
-      background:var(--success-bg);
-      border:1px solid rgba(26,122,74,0.2);
-      border-radius:20px;
-      padding:7px 18px;
-      font-size:13px;
-      color:var(--success);
-      font-weight:600;
-      white-space:nowrap;
-    ">
-      <i class="bx bx-trophy"></i>
-      {{ won_details|length }} Won
-    </div>
-    {% endif %}
-  </div>
-
-  <div class="premium-table-wrap">
-
-    <table class="premium-table">
-
-      <colgroup>
-        <col style="width:100px;">
-        <col style="width:25%;">
-        <col style="width:18%;">
-        <col style="width:22%;">
-        <col style="width:20%;">
-      </colgroup>
-
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>Name</th>
-          <th>Start Price</th>
-          <th>Winning Bid</th>
-          <th>Closed On</th>
-        </tr>
-      </thead>
-
-      <tbody>
-
-        {% if won_details %}
-
-          {% for win in won_details %}
-
-          <tr>
-
-            <td>
-              {% if win.item_image %}
-                <img
-                  src="{{ win.item_image.url }}"
-                  class="item-thumb"
-                  alt="{{ win.item_name }}"
-                  width="75"
-                  height="75"
-                >
-              {% else %}
-                <div class="item-thumb"
-                     style="background:#f3f3f3; display:flex !important; align-items:center; justify-content:center;">
-                  No Image
-                </div>
-              {% endif %}
-            </td>
-
-            <td>
-              <span class="item-name">
-                {{ win.item_name }}
-              </span>
-            </td>
-
-            <td>
-              <span class="price-tag">
-                ${{ win.start_price }}
-              </span>
-            </td>
-
-            <td>
-              <span style="
-                display:inline-flex;
-                align-items:center;
-                gap:6px;
-                background:var(--success-bg);
-                border:1px solid rgba(26,122,74,0.2);
-                color:var(--success);
-                border-radius:18px;
-                padding:5px 10px;
-                font-size:13px;
-                font-weight:700;
-                white-space:nowrap;
-              ">
-                <i class="bx bx-trophy"></i>
-                ${{ win.winning_bid }}
-              </span>
-            </td>
-
-            <td>
-              <span class="closing-date">
-                {{ win.closing_date }}
-              </span>
-            </td>
-
-          </tr>
-
-          {% endfor %}
-
-        {% else %}
-
-          <tr>
-            <td colspan="5" class="empty-state">
-
-              <div class="empty-icon">
-                <i class="bx bx-trophy"></i>
-              </div>
-
-              <div class="empty-title">
-                No wins yet. Keep bidding!
-              </div>
-
-              <div class="empty-description">
-                Your won auctions will appear here.
-              </div>
-
-            </td>
-          </tr>
-
-        {% endif %}
-
-      </tbody>
-    </table>
-  </div>
-
-
-
-
-  <div class="page-header">
-    <div>
-      <div class="page-subtitle">Activity</div>
-      <h1 class="page-title">All Your Bids</h1>
-    </div>
-  </div>
-
-  <div class="premium-table-wrap">
-
-    <table class="premium-table">
-
-      <colgroup>
-        <col style="width:100px;">
-        <col style="width:22%;">
-        <col style="width:16%;">
-        <col style="width:17%;">
-        <col style="width:17%;">
-        <col style="width:18%;">
-      </colgroup>
-
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>Name</th>
-          <th>Start Price</th>
-          <th>Highest Bid</th>
-          <th>Your Bid</th>
-          <th>Closing Date</th>
-        </tr>
-      </thead>
-
-      <tbody>
-
-        {% if bid_details %}
-
-          {% for bid in bid_details %}
-
-          <tr>
-
-            <td>
-              {% if bid.item_image %}
-                <img
-                  src="{{ bid.item_image.url }}"
-                  class="item-thumb"
-                  alt="{{ bid.item_name }}"
-                  width="75"
-                  height="75"
-                >
-              {% else %}
-                <div class="item-thumb"
-                     style="background:#f3f3f3; display:flex !important; align-items:center; justify-content:center;">
-                  No Image
-                </div>
-              {% endif %}
-            </td>
-
-            <td>
-              <span class="item-name">
-                {{ bid.item_name }}
-              </span>
-            </td>
-
-            <td>
-              <span class="price-tag">
-                ${{ bid.start_price }}
-              </span>
-            </td>
-
-            <td>
-              <span class="highest-bid-tag">
-                ${{ bid.highest_bid }}
-              </span>
-            </td>
-
-            <td>
-
-              {% if bid.your_bid == bid.highest_bid %}
-
-                <span style="
-                  color:var(--success);
-                  font-weight:700;
-                  white-space:nowrap;
-                ">
-                  <i class="bx bx-up-arrow-alt"></i>
-                  ${{ bid.your_bid }}
-                </span>
-
-              {% else %}
-
-                <span style="
-                  color:var(--danger);
-                  font-weight:600;
-                  white-space:nowrap;
-                ">
-                  ${{ bid.your_bid }}
-                </span>
-
-              {% endif %}
-
-            </td>
-
-            <td>
-              <span class="closing-date">
-                {{ bid.closing_date }}
-              </span>
-            </td>
-
-          </tr>
-
-          {% endfor %}
-
-        {% else %}
-
-          <tr>
-            <td colspan="6" class="empty-state">
-
-              <div class="empty-icon">
-                <i class="bx bx-bookmarks"></i>
-              </div>
-
-              <div class="empty-title">
-                No bids placed yet.
-              </div>
-
-              <div class="empty-description">
-                Visit Live Auctions to start bidding.
-              </div>
-
-            </td>
-          </tr>
-
-        {% endif %}
-
-      </tbody>
-    </table>
-
-  </div>
-
+<!-- Won Auctions -->
+<div class="page-header">
+  <h1>Auctions Won</h1>
+  {% if won_details %}
+  <span style="background:#d4edda; color:#155724; padding:5px 12px; border-radius:4px; font-size:13px;">
+    <i class="bx bx-trophy"></i> {{ won_details|length }} Won
+  </span>
+  {% endif %}
 </div>
+
+<table style="margin-bottom:30px;">
+  <thead>
+    <tr>
+      <th>Image</th>
+      <th>Name</th>
+      <th>Start Price</th>
+      <th>Winning Bid</th>
+      <th>Closed On</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for win in won_details %}
+    <tr>
+      <td><img src="{{ win.item_image.url }}" class="thumb" alt="{{ win.item_name }}"></td>
+      <td>{{ win.item_name }}</td>
+      <td>${{ win.start_price }}</td>
+      <td><strong style="color:#1a7a4a;"><i class="bx bx-trophy"></i> ${{ win.winning_bid }}</strong></td>
+      <td>{{ win.closing_date }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="5" class="empty-row">No wins yet. Keep bidding!</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- All Bids -->
+<div class="page-header">
+  <h1>All Your Bids</h1>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Image</th>
+      <th>Name</th>
+      <th>Start Price</th>
+      <th>Highest Bid</th>
+      <th>Your Bid</th>
+      <th>Closing Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for bid in bid_details %}
+    <tr>
+      <td><img src="{{ bid.item_image.url }}" class="thumb" alt="{{ bid.item_name }}"></td>
+      <td>{{ bid.item_name }}</td>
+      <td>${{ bid.start_price }}</td>
+      <td>${{ bid.highest_bid }}</td>
+      <td>
+        {% if bid.your_bid == bid.highest_bid %}
+          <strong style="color:#1a7a4a;"><i class="bx bx-up-arrow-alt"></i> ${{ bid.your_bid }}</strong>
+        {% else %}
+          <strong style="color:#c0392b;">${{ bid.your_bid }}</strong>
+        {% endif %}
+      </td>
+      <td>{{ bid.closing_date }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="6" class="empty-row">No bids placed yet. Visit Live Auctions to start bidding.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 
 {% endblock %}
