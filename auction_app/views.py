@@ -89,28 +89,75 @@ class adminAuctionsListView(View):
     @method_decorator(login_required)
     def get(self, request, *args, **kwargs):
         query = request.GET.get("query")
+
+        # Get model instances instead of values() to maintain proper FileField objects
         if query:
-            item_queryset = ItemModel.objects.filter(item_name__icontains=query).order_by('-id')
+            item_queryset = ItemModel.objects.filter(
+                item_name__icontains=query
+            ).order_by('-id')
         else:
             item_queryset = ItemModel.objects.all().order_by('-id')
 
+        # Convert to list of dictionaries with proper image URLs
         item_list = []
         for obj in item_queryset:
-            highest_bid = (BidModel.objects.filter(item_id=obj.id)
-                           .aggregate(Max("bid_amount"))["bid_amount__max"])
-            item_list.append({
+            highest_bid = (
+                BidModel.objects.filter(item_id=obj.id)
+                .aggregate(Max("bid_amount"))["bid_amount__max"]
+            )
+
+            # Build dictionary with proper image URL
+            item_dict = {
                 "id": obj.id,
                 "item_name": obj.item_name,
-                "item_image": obj.item_image,
+                "item_image": obj.item_image,  # Keep as FileField object for URL access
                 "item_start_price": obj.item_start_price,
                 "auction_end_date": obj.auction_end_date,
                 "highest_bid": highest_bid if highest_bid is not None else 0.00,
                 "soldout_price": obj.soldout_price,
                 "auction_start_date": obj.auction_start_date,
-            })
-        return render(request, "admin_auctions_list.html", {"item_list": item_list})
+            }
+            item_list.append(item_dict)
 
+        return render(
+            request,
+            template_name="admin_auctions_list.html",
+            context={"item_list": item_list},
+        )
 
+    def post(self, request, *args, **kwargs):
+        if request.POST.get("deletesubmit") and request.POST.get("item_id"):
+            item_id = request.POST.get("item_id")
+            item = get_object_or_404(ItemModel, id=item_id)
+
+            # Check if auction has already started
+            if item.auction_start_date and item.auction_start_date <= timezone.now():
+                messages.warning(request, "Deleting is not allowed because the auction has already started.")
+                return redirect("admin_auctions_list")
+            else:
+                # Delete the item and its associated image
+                try:
+                    # Delete image from storage if it exists
+                    if item.item_image:
+                        item.item_image.delete(save=False)
+                    item.delete()
+                    messages.success(request, "Item deleted successfully.")
+                except Exception as e:
+                    messages.error(request, f"Error deleting item: {str(e)}")
+                return redirect("admin_auctions_list")
+
+        if request.POST.get("editsubmit") and request.POST.get("item_id"):
+            item_id = request.POST.get("item_id")
+            item = get_object_or_404(ItemModel, id=item_id)
+
+            # Check if auction has already started
+            if item.auction_start_date and item.auction_start_date <= timezone.now():
+                messages.warning(request, "Editing is not allowed because the auction has already started.")
+                return redirect("admin_auctions_list")
+            else:
+                return redirect("admin_add_item_with_id", item_id=item_id)
+
+        return redirect("admin_auctions_list")
 
 
 

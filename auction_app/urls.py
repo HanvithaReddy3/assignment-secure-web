@@ -4,7 +4,7 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 urlpatterns = [
-    # path('data/',views.index, name = 'mytest'),
+
     path('',views.loginView.as_view(), name="login_page"),
     path('signup/',views.signupView.as_view(), name="signup_page"),
     path('login/',views.loginView.as_view(), name="login_page"),
