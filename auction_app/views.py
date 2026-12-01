@@ -268,8 +268,6 @@ class adminItemDetailView(View):
 
 
 
-
-
 class userAuctionsListView(View):
     @method_decorator(login_required)
     def get(self, request, *args, **kwargs):
@@ -333,10 +331,6 @@ class userAuctionsListView(View):
             template_name="user_auctions_list.html",
             context={"item_list": item_list},
         )
-
-
-
-
 
     def post(self, request, *args, **kwargs):
         if request.POST.get("bidsubmit") and request.POST.get("item_id"):
