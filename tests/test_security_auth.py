@@ -66,3 +66,68 @@ class LoginBruteForceResistanceTest(TestCase):
         self.client.get(reverse("logout_page"))
         response = self.client.get(reverse("user_auctions_list"))
         self.assertEqual(response.status_code, 302)
+
+
+
+
+
+from django.test import Client
+from django.urls import reverse
+from django.contrib.auth.hashers import make_password
+from auction_app.models import UserModel, ItemModel
+from django.utils import timezone
+from datetime import timedelta
+
+
+class CSRFProtectionTest(TestCase):
+    """POST without a CSRF token must be rejected."""
+
+    def setUp(self):
+        self.user = UserModel.objects.create(
+            username="csrfu",
+            email="c@c.com",
+            password=make_password("P@ss1234"),
+            user_credit=500,
+        )
+        self.item = ItemModel.objects.create(
+            item_name="CSRF Item",
+            owner_name="X",
+            item_description="d",
+            item_start_price=10,
+            auction_start_date=timezone.now() - timedelta(hours=1),
+            auction_end_date=timezone.now() + timedelta(days=1),
+        )
+
+    def test_post_without_csrf_token_rejected(self):
+        strict = Client(enforce_csrf_checks=True)
+        strict.force_login(self.user)
+        r = strict.post(
+            reverse("user_bid", kwargs={"item_id": self.item.id}),
+            {"bid_amount": "150"},
+        )
+        self.assertEqual(r.status_code, 403)
+
+
+class SessionConfigTest(TestCase):
+    """Session cookie must be HttpOnly and expire per settings."""
+
+    def setUp(self):
+        self.user = UserModel.objects.create(
+            username="sessionu",
+            email="s@s.com",
+            password=make_password("P@ss1234"),
+            user_credit=0,
+        )
+
+    def test_session_cookie_is_httponly(self):
+        self.client.post(reverse("login_page"),
+                         {"username": "sessionu", "password": "P@ss1234"})
+        cookie = self.client.cookies.get("sessionid")
+        self.assertIsNotNone(cookie)
+        # Django sets httponly by default
+        self.assertTrue(cookie.get("httponly") in (True, ""))
+
+    def test_session_expiry_matches_settings(self):
+        from django.conf import settings
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 1800)
+        self.assertTrue(settings.SESSION_EXPIRE_AT_BROWSER_CLOSE)

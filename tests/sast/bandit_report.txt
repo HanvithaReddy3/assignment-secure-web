@@ -1,0 +1,31 @@
+$ C:\Program Files\Python310\python.exe -m bandit -r G:\Project_2024-2025\Projects\2026-september-december\Cloud\secure_cloud\git\assignment-secure-web\auction_app -f txt
+
+Run started:2026-12-01 11:04:06.922013+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 653
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):
+
+--- stderr ---
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.10.0
