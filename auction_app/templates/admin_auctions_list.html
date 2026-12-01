@@ -1,0 +1,63 @@
+{% extends "admin_home.html" %}
+{% load static %}
+
+{% block content %}
+<div class="page-header">
+  <h1>All Auctions</h1>
+  <a href="{% url 'admin_add_item' %}" class="btn">+ Add Item</a>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Image</th>
+      <th>Name</th>
+      <th>Start Price</th>
+      <th>Highest Bid</th>
+      <th>Ends</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for obj in item_list %}
+    <tr>
+      <td>
+        {% if obj.item_image %}
+          <img src="{{ obj.item_image.url }}" class="thumb" alt="{{ obj.item_name }}">
+        {% else %}
+          <img src="{% static 'images/default-image.jpg' %}" class="thumb" alt="No image">
+        {% endif %}
+      </td>
+      <td>{{ obj.item_name }}</td>
+      <td>${{ obj.item_start_price }}</td>
+      <td>
+        {% if obj.highest_bid %}
+          ${{ obj.highest_bid }}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>{{ obj.auction_end_date }}</td>
+      <td>
+        <form method="post" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="item_id" value="{{ obj.id }}">
+          <button type="submit" name="editsubmit" value="edit" class="btn btn-sm">Edit</button>
+        </form>
+        <a href="{% url 'item_details' item_id=obj.id %}" class="btn btn-sm btn-gray">View</a>
+        <form method="post" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="item_id" value="{{ obj.id }}">
+          <button type="submit" name="deletesubmit" value="delete" class="btn btn-sm btn-red"
+                  onclick="return confirm('Delete this auction item?')">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="6" class="empty-row">No auctions yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
