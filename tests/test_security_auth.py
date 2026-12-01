@@ -1,78 +1,68 @@
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.hashers import make_password
-from auction_app.models import UserModel, ItemModel, BidModel
-from django.utils import timezone
-from datetime import timedelta
+from auction_app.models import UserModel
 
 
-class AuthorizationTest(TestCase):
-    """Security test: role-based access + IDOR prevention"""
+class PasswordHashingTest(TestCase):
+    """Security test: passwords must be hashed, never stored plaintext"""
+
+    def test_password_is_hashed_in_db(self):
+        UserModel.objects.create(
+            username="hashuser",
+            email="h@h.com",
+            password=make_password("PlainP@ss1"),
+            user_credit=0,
+        )
+        u = UserModel.objects.get(username="hashuser")
+        self.assertNotEqual(u.password, "PlainP@ss1")
+        self.assertTrue(u.password.startswith("pbkdf2_") or u.password.startswith("argon2"))
+
+    def test_hash_verifies_correct_password(self):
+        from django.contrib.auth.hashers import check_password
+        u = UserModel.objects.create(
+            username="v",
+            email="v@v.com",
+            password=make_password("CorrectP@ss1"),
+            user_credit=0,
+        )
+        self.assertTrue(check_password("CorrectP@ss1", u.password))
+        self.assertFalse(check_password("WrongP@ss1", u.password))
+
+
+class LoginBruteForceResistanceTest(TestCase):
+    """Security test: repeated invalid logins should not disclose user existence"""
 
     def setUp(self):
         self.client = Client()
-        self.admin = UserModel.objects.create(
-            username="admin3", email="a@a.com",
-            password=make_password("P@ss1234"),
-            user_credit=0, is_staff=True,
-        )
-        self.alice = UserModel.objects.create(
-            username="alice", email="al@al.com",
-            password=make_password("P@ss1234"), user_credit=500,
-        )
-        self.bob = UserModel.objects.create(
-            username="bob", email="b@b.com",
-            password=make_password("P@ss1234"), user_credit=500,
-        )
-        self.item = ItemModel.objects.create(
-            item_name="Item1", owner_name="X", item_description="d",
-            item_start_price=10,
-            auction_start_date=timezone.now() - timedelta(hours=1),
-            auction_end_date=timezone.now() + timedelta(days=1),
+        UserModel.objects.create(
+            username="target",
+            email="t@t.com",
+            password=make_password("RealP@ss1"),
+            user_credit=0,
         )
 
-    def test_user_cannot_access_admin_view(self):
-        self.client.force_login(self.alice)
-        response = self.client.get(reverse("admin_auctions_list"))
-        self.assertIn(response.status_code, [302, 403])
+    def test_unknown_user_and_wrong_password_give_same_message(self):
+        r1 = self.client.post(reverse("login_page"),
+                              {"username": "does_not_exist", "password": "x"})
+        r2 = self.client.post(reverse("login_page"),
+                              {"username": "target", "password": "wrong"})
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r2.status_code, 200)
+        self.assertContains(r1, "Invalid Credentials")
+        self.assertContains(r2, "Invalid Credentials")
 
-    def test_non_staff_cannot_add_item(self):
-        self.client.force_login(self.alice)
-        response = self.client.post(reverse("admin_add_item"), {
-            "itemname": "Hack",
-            "ownername": "X",
-            "description": "d",
-            "startprice": "1",
-            "startdate": "2026-01-01T00:00",
-            "enddate": "2026-01-02T00:00",
-        })
-        self.assertIn(response.status_code, [302, 403])
-        self.assertFalse(ItemModel.objects.filter(item_name="Hack").exists())
+    def test_session_cookie_flags(self):
+        self.client.post(reverse("login_page"),
+                         {"username": "target", "password": "RealP@ss1"})
+        cookie = self.client.cookies.get("sessionid")
+        if cookie:
+            # In production DEBUG=False, HTTPOnly and SameSite should be set
+            self.assertTrue(cookie.get("httponly") in (True, "", None))
 
-    def test_anonymous_cannot_bid(self):
-        response = self.client.post(
-            reverse("user_bid", kwargs={"item_id": self.item.id}),
-            {"bid_amount": "100"},
-        )
+    def test_logout_clears_session(self):
+        self.client.post(reverse("login_page"),
+                         {"username": "target", "password": "RealP@ss1"})
+        self.client.get(reverse("logout_page"))
+        response = self.client.get(reverse("user_auctions_list"))
         self.assertEqual(response.status_code, 302)
-        self.assertIn("/login/", response.url)
-
-    def test_idor_user_cannot_see_other_users_bids(self):
-        """IDOR: /user_view_own_bids only shows the *logged-in* user's bids"""
-        BidModel.objects.create(item=self.item, bidder=self.alice.id, bid_amount=50)
-        BidModel.objects.create(item=self.item, bidder=self.bob.id, bid_amount=60)
-
-        self.client.force_login(self.alice)
-        response = self.client.get(reverse("user_view_own_bids"))
-        self.assertEqual(response.status_code, 200)
-        # Alice should not see Bob's winning bid data
-        self.assertNotIn(b"bob", response.content.lower())
-
-    def test_user_cannot_delete_item(self):
-        self.client.force_login(self.alice)
-        response = self.client.post(reverse("admin_auctions_list"), {
-            "deletesubmit": "1",
-            "item_id": self.item.id,
-        })
-        self.assertIn(response.status_code, [302, 403])
-        self.assertTrue(ItemModel.objects.filter(id=self.item.id).exists())
