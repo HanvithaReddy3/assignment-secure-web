@@ -1,0 +1,43 @@
+{% extends "admin_home.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h1>All Bids</h1>
+  <span style="font-size:14px; color:#666;">Total: {{ bid_details|length }}</span>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bid ID</th>
+      <th>Image</th>
+      <th>Item Name</th>
+      <th>Bidder</th>
+      <th>Amount</th>
+      <th>Date &amp; Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for bid in bid_details %}
+    <tr>
+      <td>#{{ bid.bid_id }}</td>
+      <td>
+        {% if bid.item_image %}
+          <img src="{{ bid.item_image }}" class="thumb" alt="Item">
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>{{ bid.item_name }}</td>
+      <td>{{ bid.bidder }}</td>
+      <td>${{ bid.bid_amount }}</td>
+      <td>{{ bid.bid_date_time }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="6" class="empty-row">No bids placed yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

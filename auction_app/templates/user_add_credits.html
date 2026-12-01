@@ -1,0 +1,35 @@
+{% extends "user_home.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Add Credits</h1>
+</div>
+
+<div style="background:#fff; border:1px solid #ddd; padding:20px; max-width:480px; margin-bottom:20px;">
+  <p style="margin:0 0 6px; font-size:14px; color:#666;">Current Balance</p>
+  <p style="margin:0; font-size:28px; font-weight:bold;">{{ user_obj.user_credit }}</p>
+</div>
+
+<div style="background:#fff; border:1px solid #ddd; padding:20px; max-width:480px;">
+  <form method="POST">
+    {% csrf_token %}
+    <label style="display:block; font-size:14px; margin-bottom:6px;">Amount to add</label>
+    <input type="number" name="credits" id="credits" min="1" required
+           style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; font-size:15px; margin-bottom:12px;"
+           placeholder="Enter amount">
+
+    <div style="margin-bottom:12px;">
+      <span style="font-size:13px; color:#666;">Quick add:</span>
+      {% for amount in amounts %}
+        <button type="button"
+                onclick="document.getElementById('credits').value='{{ amount }}'"
+                style="padding:5px 10px; margin:3px; border:1px solid #ccc; background:#f5f5f5; border-radius:4px; cursor:pointer; font-size:13px;">
+          {{ amount }}
+        </button>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn">Add Credits</button>
+  </form>
+</div>
+{% endblock %}

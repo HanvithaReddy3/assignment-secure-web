@@ -419,3 +419,71 @@ class userOwnBidsView(View):
                 "won_details": won_details,
             }
         )
+
+
+
+
+
+
+class userAddCreditsView(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        user_id = request.user.id
+
+        user_obj = request.user
+        return render(
+            request,
+            template_name="user_add_credits.html",
+            context={"user_obj": user_obj}
+        )
+
+    def post(self, request, *args, **kwargs):
+        user_id = request.user.id
+
+        user_obj = request.user
+        credits_to_add = request.POST.get("credits")
+        if credits_to_add:
+            try:
+                user_obj.user_credit += int(credits_to_add)
+                user_obj.save()
+                print("User credits updated successfully!")
+            except ValueError:
+                print("Invalid credit value.")
+        return render(
+            request,
+            template_name="user_add_credits.html",
+            context={"user_obj": user_obj}
+        )
+
+
+
+
+class adminAllBids(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        all_bids = BidModel.objects.all().order_by('-bid_time')
+
+        bid_details = []
+        for bid in all_bids:
+            bid_details.append({
+                "bid_id": bid.id,
+                "item_image": bid.item.item_image.url if bid.item.item_image else None,
+                "item_name": bid.item.item_name,
+                "bidder": UserModel.objects.get(id=bid.bidder).username if UserModel.objects.filter(id=bid.bidder).exists() else "Unknown",
+                "bid_amount": bid.bid_amount,
+                "bid_date_time": bid.bid_time,
+            })
+
+        return render(request, "admin_all_bids.html", {"bid_details": bid_details})
+    
+
+
+
+class adminUsersListView(View):
+    @method_decorator(login_required)
+    def get(self, request, *args, **kwargs):
+        users = UserModel.objects.filter(is_staff=False, is_superuser=False).values()
+        context = {
+            'users': users
+        }
+        return render(request, template_name="admin_users_list.html", context=context)

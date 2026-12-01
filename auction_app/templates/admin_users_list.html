@@ -1,0 +1,35 @@
+{% extends "admin_home.html" %}
+
+{% block content %}
+<div class="page-header">
+  <h1>All Members</h1>
+  <span style="font-size:14px; color:#666;">Total: {{ users|length }}</span>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Username</th>
+      <th>Email</th>
+      <th>First Name</th>
+      <th>Last Name</th>
+      <th>Phone</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for x in users %}
+    <tr>
+      <td>{{ x.username }}</td>
+      <td>{{ x.email }}</td>
+      <td>{{ x.firstname }}</td>
+      <td>{{ x.lastname }}</td>
+      <td>{{ x.phone }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="5" class="empty-row">No members found.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
