@@ -108,11 +108,10 @@ class adminAuctionsListView(View):
                 .aggregate(Max("bid_amount"))["bid_amount__max"]
             )
 
-            # Build dictionary with proper image URL
             item_dict = {
                 "id": obj.id,
                 "item_name": obj.item_name,
-                "item_image": obj.item_image,  # Keep as FileField object for URL access
+                "item_image": obj.item_image, 
                 "item_start_price": obj.item_start_price,
                 "auction_end_date": obj.auction_end_date,
                 "highest_bid": highest_bid if highest_bid is not None else 0.00,
@@ -184,7 +183,7 @@ class adminAddItemView(View):
             {"item_obj": item_obj},
         )
 
-    # @method_decorator(login_required)
+
     @method_decorator(staff_required)
     def post(self, request, *args, **kwargs):
 
