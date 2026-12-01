@@ -2,9 +2,9 @@
 
 A Django web application for running online auctions with two roles (Admin and Bidder) and a focus on secure development practices. Built as the CA project for Secure Web Development (NCI, 2026).
 
-- **Repository:** <add public GitHub URL here>
-- **Video Demo:** <add unlisted YouTube URL here>
-- **Author:** <Your Name> — <Student ID>
+- **Repository:** https://github.com/HanvithaReddy3/assignment-secure-web.git
+- **Video Demo:** 
+- **Author:** Hanvitha Reddy — x26105551
 
 ---
 
@@ -23,7 +23,7 @@ AuctionArena lets users register, top up credits, browse live auctions, and plac
 - Admin: view all bids and registered members
 - User: browse active auctions, search by name, place bids
 - User: add credits to wallet, view own bids and won items
-- Live USD→EUR conversion on the bid page
+
 
 **Security**
 - Passwords hashed with PBKDF2 (`make_password`)
@@ -70,12 +70,12 @@ requirements.txt
 ## Setup and Installation
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/HanvithaReddy3/assignment-secure-web
 cd auction_arena
 python -m venv .venv
-# Windows:
+
 .venv\Scripts\activate
-# Unix:
+
 source .venv/bin/activate
 
 pip install -r requirements.txt
@@ -119,7 +119,7 @@ Static Application Security Testing (bandit):
 
 bash
 python tests/run_sast.py
-Result: 0 issues across 653 lines of code (tests/sast/bandit_report.txt).
+Result: 0 issues across
 
 Security feature tests — documented in tests/SECURITY_TESTING.md:
 
@@ -134,7 +134,7 @@ XSS — script payloads escaped in rendered HTML
 CSRF — POST without token returns 403
 
 Technologies
-Backend: Django 4.2 (Python 3.10+)
+Backend: Django 5.0.7 (Python 3.10+)
 
 Database: SQLite (development)
 
@@ -145,9 +145,7 @@ Testing: pytest, pytest-django, coverage
 SAST: bandit
 
 References
-Django 4.2 Documentation — https://docs.djangoproject.com/en/4.2/
-
-OWASP Top 10 (2021) — https://owasp.org/www-project-top-ten/
+Django 5.0.7 Documentation — https://docs.djangoproject.com/en/5.0.7/
 
 Bandit — https://bandit.readthedocs.io/
 
