@@ -8,7 +8,7 @@ urlpatterns = [
     path('',views.loginView.as_view(), name="login_page"),
     path('signup/',views.signupView.as_view(), name="signup_page"),
     path('login/',views.loginView.as_view(), name="login_page"),
-    path('logout/',views.loginView.as_view(), name="logout_page"),
+    path("logout/", views.logoutView.as_view(), name="logout_page"),
     path('admin_home/',views.adminView.as_view(), name="admin_home"),
     
     path('user_home/',views.userView.as_view(), name="user_home"),
@@ -17,6 +17,7 @@ urlpatterns = [
     path('bid/<int:item_id>/',views.userBidView.as_view(), name="user_bid"),
     path('add_credits/',views.userAddCreditsView.as_view(), name="user_add_credits"),
     path('user_all_bids/',views.userOwnBidsView.as_view(), name="user_all_bids"),
+    path('user_all_bids/',views.userOwnBidsView.as_view(), name="user_view_own_bids"),
     
     path('auctions_list/',views.adminAuctionsListView.as_view(), name="admin_auctions_list"),
     path('users_list/',views.adminUsersListView.as_view(), name="admin_users_list"),

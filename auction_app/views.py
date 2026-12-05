@@ -71,9 +71,13 @@ class logoutView(View):
         logout(request)
         return redirect("login_page")
 
+    def post(self, request, *args, **kwargs):
+        logout(request)
+        return redirect("login_page")
+
     
 class adminView(View):
-    @method_decorator(login_required)
+    @method_decorator(staff_required)
     def get(self, request, *args, **kwargs):
         return render(request, template_name="admin_home.html")
 
@@ -88,11 +92,10 @@ from django.db.models import Max
 
 
 class adminAuctionsListView(View):
-    @method_decorator(login_required)
+    @method_decorator(staff_required)
     def get(self, request, *args, **kwargs):
         query = request.GET.get("query")
 
-        # Get model instances instead of values() to maintain proper FileField objects
         if query:
             item_queryset = ItemModel.objects.filter(
                 item_name__icontains=query
@@ -100,7 +103,6 @@ class adminAuctionsListView(View):
         else:
             item_queryset = ItemModel.objects.all().order_by('-id')
 
-        # Convert to list of dictionaries with proper image URLs
         item_list = []
         for obj in item_queryset:
             highest_bid = (
@@ -201,7 +203,7 @@ class adminAddItemView(View):
             item_obj.auction_end_date = request.POST.get("enddate")
 
             if image_file:
-                item_obj.item_image = image_file  # saved to local MEDIA_ROOT
+                item_obj.item_image = image_file  
 
             item_obj.save()
 
@@ -209,7 +211,7 @@ class adminAddItemView(View):
             ItemModel.objects.create(
                 item_name=request.POST.get("itemname"),
                 owner_name=request.POST.get("ownername"),
-                item_image=image_file,  # saved to local MEDIA_ROOT
+                item_image=image_file,  
                 item_description=request.POST.get("description"),
                 item_start_price=request.POST.get("startprice"),
                 auction_start_date=request.POST.get("startdate"),
@@ -221,7 +223,7 @@ class adminAddItemView(View):
     
 
 class adminItemDetailView(View):
-    @method_decorator(login_required)
+    @method_decorator(staff_required)
     def get(self, request, *args, **kwargs):
         item_id = kwargs.get('item_id')
         item = get_object_or_404(ItemModel, id=item_id)
@@ -314,7 +316,7 @@ class userAuctionsListView(View):
                 "id": obj.id,
                 "item_name": obj.item_name,
                 "item_description": obj.item_description,
-                "item_image": obj.item_image,  # Keep as FileField instance
+                "item_image": obj.item_image,  
                 "item_start_price": obj.item_start_price,
                 "auction_start_date": obj.auction_start_date,
                 "auction_end_date": obj.auction_end_date,
@@ -514,7 +516,7 @@ class userAddCreditsView(View):
 
 
 class adminAllBids(View):
-    @method_decorator(login_required)
+    @method_decorator(staff_required)
     def get(self, request, *args, **kwargs):
         all_bids = BidModel.objects.all().order_by('-bid_time')
 
@@ -535,7 +537,7 @@ class adminAllBids(View):
 
 
 class adminUsersListView(View):
-    @method_decorator(login_required)
+    @method_decorator(staff_required)
     def get(self, request, *args, **kwargs):
         users = UserModel.objects.filter(is_staff=False, is_superuser=False).values()
         context = {

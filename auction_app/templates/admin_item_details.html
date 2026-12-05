@@ -5,4 +5,32 @@
   <h1>Item Details</h1>
   <a href="{% url 'admin_auctions_list' %}" class="btn btn-gray">Back</a>
 </div>
+
+<div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
+
+  <div style="flex:2; min-width:300px; background:#fff; border:1px solid #ddd; padding:20px;">
+    <h2 style="margin-top:0;">{{ item.item_name }}</h2>
+    <p><strong>Owner:</strong> {{ item.owner_name }}</p>
+    <p><strong>Start Price:</strong> ${{ item.item_start_price }}</p>
+    <p>
+      <strong>Highest Bid:</strong>
+      {% if highest_bid %}${{ highest_bid }}{% else %}No bids yet{% endif %}
+    </p>
+    <p><strong>Auction Ends:</strong> {{ item.auction_end_date }}</p>
+
+    <h3 style="margin-top:20px;">Description</h3>
+    <p>{{ item.item_description }}</p>
+
+    {% if winner_name %}
+    <div style="background:#eafaf0; border:1px solid #b6e2c8; padding:12px; margin-top:20px;">
+      <p style="margin:0;"><strong>Winner:</strong> {{ winner_name }}</p>
+      <p style="margin:4px 0 0;"><strong>Sold for:</strong> ${{ soldout_price }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="flex:1; min-width:220px; background:#fff; border:1px solid #ddd; padding:10px;">
+    <img src="{{ item.item_image.url }}" style="width:100%; display:block;">
+  </div>
+</div>
 {% endblock %}
